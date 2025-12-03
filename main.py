@@ -1,17 +1,20 @@
-import mysql.connector
-import json
+import os
+import requests
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from configuration.connection import DataBaseConnection
+from service.spotifywebapi import get_spotify_token
 
 
+# Parte 1 - Configuración de la API con FastAPI
 app = FastAPI()
 
+#R
 @app.get("/")
 async def read_root():
     return {"Hello": "World"}
 
-
+# Ruta para leer todos los usuarios
 @app.get("/usuarios")
 async def get_usuarios():
     mydb = DataBaseConnection(host="localhost", user="root", password="123123123", database="mod2tarea1")
@@ -22,6 +25,7 @@ async def get_usuarios():
     mydb_connection.close()
     return data
 
+# Ruta para leer un usuario por ID
 @app.get("/usuarios/{usuario_id}")
 async def get_usuario(usuario_id: int):
     mydb = DataBaseConnection(host="localhost", user="root", password="123123123", database="mod2tarea1")
@@ -32,6 +36,7 @@ async def get_usuario(usuario_id: int):
     mydb_connection.close()
     return data
 
+# Ruta para crear un nuevo usuario
 @app.post("/usuarios")
 async def create_usuario(request: Request):
     usuario_data = await request.json()
@@ -46,6 +51,7 @@ async def create_usuario(request: Request):
     mydb_connection.close()
     return JSONResponse(content={"message": "Usuario creado exitosamente"}, status_code=201)
 
+# Ruta para actualizar un usuario existente
 @app.put("/usuarios/{usuario_id}")
 async def update_usuario(usuario_id: int, request: Request):
     usuario_data = await request.json()
@@ -58,8 +64,9 @@ async def update_usuario(usuario_id: int, request: Request):
     cursor.execute(f"UPDATE usuarios SET nombre = '{nombre}', generos = '{generos}' WHERE id = '{usuario_id}'")
     mydb_connection.commit()
     mydb_connection.close()
-    return JSONResponse(content={"message": "Usuario actualizado exitosamente"}, status_code=201)
+    return JSONResponse(content={"message": "Usuario actualizado exitosamente"}, status_code=200)
 
+# Ruta para eliminar un usuario
 @app.delete("/usuarios/{usuario_id}")
 async def delete_usuario(usuario_id: int):
     mydb = DataBaseConnection(host="localhost", user="root", password="123123123", database="mod2tarea1")
@@ -69,3 +76,16 @@ async def delete_usuario(usuario_id: int):
     mydb_connection.commit()
     mydb_connection.close()
     return JSONResponse(content={"message": "Usuario eliminado exitosamente"}, status_code=200)
+
+
+# PARTE 2 - Integración con la API de Spotify
+
+# Obtener el token de acceso de Spotify
+
+@app.get("/spotify/token")
+def get_token():
+    token_headers = get_spotify_token()
+    return token_headers
+
+
+
