@@ -9,10 +9,6 @@ from service.spotifywebapi import get_spotify_token
 # Parte 1 - Configuración de la API con FastAPI
 app = FastAPI()
 
-#R
-@app.get("/")
-async def read_root():
-    return {"Hello": "World"}
 
 # Ruta para leer todos los usuarios
 @app.get("/usuarios")
@@ -76,6 +72,21 @@ async def delete_usuario(usuario_id: int):
     mydb_connection.commit()
     mydb_connection.close()
     return JSONResponse(content={"message": "Usuario eliminado exitosamente"}, status_code=200)
+
+# Ruta para almacenar preferencias musicales
+@app.post("/preferencias musicales")
+async def store_preferencias_musicales(request: Request):
+    preferencias_data = await request.json()
+    usuario_id = preferencias_data.get("usuario_id")
+    genero = preferencias_data.get("genero")
+
+    mydb = DataBaseConnection(host="localhost", user="root", password="123123123", database="mod2tarea1")
+    mydb_connection = await mydb.get_connection()
+    cursor = mydb_connection.cursor()
+    cursor.execute(f"INSERT INTO preferencias_musicales (usuario_id, genero) VALUES ('{usuario_id}', '{genero}')")
+    mydb_connection.commit()
+    mydb_connection.close()
+    return JSONResponse(content={"message": "Preferencias musicales almacenadas exitosamente"}, status_code=201)
 
 
 # PARTE 2 - Integración con la API de Spotify
